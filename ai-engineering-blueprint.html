@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Engineering — Abu Sayed Chowdhury</title>
+<meta name="description" content="The 7 AI Engineering concepts every developer needs to know — explained simply with examples.">
+<style>
+/* ── Reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+
+/* ── Tokens ── */
+:root{
+  --bg:#070d1a;
+  --s1:#0e1a2b;
+  --s2:#162236;
+  --bdr:rgba(255,255,255,.07);
+  --t:#d8e8f4;
+  --m:#3b5268;
+  --teal:#00c9a7;
+  --amber:#f5a623;
+  --purple:#9d76f2;
+  --green:#1dc575;
+  --blue:#5b9cf6;
+  --red:#f07878;
+}
+
+/* ── Base ── */
+body{
+  background:var(--bg);
+  color:var(--t);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+}
+
+/* ══════════════════════════════════════
+   SLIDE ENGINE
+══════════════════════════════════════ */
+#deck{position:relative;width:100vw;height:100vh}
+
+.slide{
+  position:absolute;inset:0;
+  display:none;
+  flex-direction:column;
+  padding:42px 68px 64px;
+  overflow:hidden;
+}
+.slide.active{display:flex;animation:fi .22s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* Cover & section types */
+.cv,.sc{align-items:center;justify-content:center;text-align:center;padding:38px 56px}
+.cv{
+  background:
+    radial-gradient(ellipse 60% 70% at 20% 35%,rgba(0,201,167,.08) 0%,transparent 100%),
+    radial-gradient(ellipse 60% 70% at 80% 65%,rgba(157,118,242,.07) 0%,transparent 100%);
+}
+
+/* ── COVER TYPOGRAPHY ── */
+.eyebrow{font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--m);margin-bottom:14px}
+.ctitle{font-size:3.9rem;font-weight:900;letter-spacing:-.045em;color:#fff;line-height:1.03;margin-bottom:8px}
+.ctitle .hi{color:var(--teal)}
+.csub{font-size:.88rem;color:var(--m);line-height:1.7;margin-bottom:30px;max-width:520px;margin-left:auto;margin-right:auto}
+.cdiv{width:60px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--purple));margin:0 auto 26px}
+.ctags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ctag{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:100px;padding:4px 14px;font-size:.61rem;color:#4a6880}
+.cauthor{font-size:.55rem;color:#101e2d;margin-top:28px;letter-spacing:.02em}
+
+/* ── SECTION SLIDE ── */
+.snum{font-size:.52rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--m);margin-bottom:12px}
+.sicon{font-size:3rem;line-height:1;margin-bottom:10px}
+.sttl{font-size:2.3rem;font-weight:900;color:#fff;letter-spacing:-.03em;line-height:1.15;margin-bottom:8px}
+.ssub{font-size:.74rem;color:var(--m);max-width:420px;line-height:1.68}
+.sline{width:46px;height:3px;border-radius:2px;margin:0 auto 14px}
+.lt{background:var(--teal)}.la{background:var(--amber)}
+.lp{background:var(--purple)}.lg{background:var(--green)}.lb{background:var(--blue)}
+
+/* ── SLIDE HEADER ── */
+.hlbl{font-size:.52rem;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--teal);margin-bottom:4px}
+.httl{font-size:1.58rem;font-weight:800;color:#fff;letter-spacing:-.022em;line-height:1.2}
+.hsub{font-size:.65rem;color:var(--m);margin-top:3px}
+.hdr{margin-bottom:18px;flex-shrink:0}
+
+/* ── LAYOUT ── */
+.cols{display:grid;gap:20px;flex:1;min-height:0}
+.c2{grid-template-columns:1fr 1fr}
+.c3{grid-template-columns:1fr 1fr 1fr}
+.c6040{grid-template-columns:3fr 2fr}
+.c4060{grid-template-columns:2fr 3fr}
+.col{display:flex;flex-direction:column;gap:9px}
+
+/* ── CARDS ── */
+.cards{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+
+.card{background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px}
+.ct::before{background:var(--teal)}.ca::before{background:var(--amber)}
+.cp::before{background:var(--purple)}.cg::before{background:var(--green)}
+.cb::before{background:var(--blue)}.cr::before{background:var(--red)}
+.ci{font-size:1.25rem;display:block;margin-bottom:6px}
+.cttl{font-size:.72rem;font-weight:700;color:#edf2f8;margin-bottom:3px}
+.ctxt{font-size:.63rem;color:#4f6a80;line-height:1.62}
+
+/* ── CODE BLOCK ── */
+.code{
+  background:#090f18;
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:11px;
+  padding:14px 16px;
+  font-family:'JetBrains Mono','Cascadia Code','Fira Code',Consolas,'Courier New',monospace;
+  font-size:.63rem;
+  line-height:1.78;
+  flex:1;min-height:0;
+  overflow:hidden;
+  white-space:pre;
+}
+/* Syntax colours */
+.ck{color:#ff7b72}     /* keyword */
+.cs{color:#9ecfff}     /* string */
+.cf{color:#d2a8ff}     /* function */
+.cm{color:#545e6b}     /* comment */
+.cd{color:#ffa657}     /* decorator */
+.cn{color:#79c0ff}     /* number */
+.co{color:#3db870}     /* output/result */
+.cx{color:#c8d1db}     /* plain */
+
+/* ── ANALOGY BOX ── */
+.analogy{
+  background:rgba(157,118,242,.06);
+  border-left:3px solid var(--purple);
+  border-radius:0 10px 10px 0;
+  padding:12px 16px;
+  font-size:.7rem;
+  color:#a8c0d4;
+  line-height:1.76;
+}
+
+/* ── NOTE / CALLOUT ── */
+.note{border-radius:9px;padding:10px 13px;font-size:.67rem;line-height:1.65}
+.nt{background:rgba(0,201,167,.07);border:1px solid rgba(0,201,167,.2);color:#5df5d0}
+.na{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.2);color:#fde68a}
+.ng{background:rgba(29,197,117,.07);border:1px solid rgba(29,197,117,.2);color:#a7f3cc}
+.nbx{background:rgba(91,156,246,.07);border:1px solid rgba(91,156,246,.2);color:#bfdbfe}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:7px}
+.step{display:flex;align-items:flex-start;gap:10px;background:var(--s1);border:1px solid var(--bdr);border-radius:9px;padding:8px 12px;font-size:.68rem;color:#9ab2c8;line-height:1.58}
+.sn{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.64rem;flex-shrink:0;color:#000}
+.st{background:var(--teal)}.sa{background:var(--amber)}.spp{background:var(--purple);color:#fff}.sg{background:var(--green)}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:.68rem;border-radius:10px;overflow:hidden}
+.tbl th{background:rgba(0,201,167,.09);color:var(--teal);padding:8px 12px;text-align:left;font-weight:700;border-bottom:1px solid var(--bdr)}
+.tbl td{padding:7px 12px;color:#9ab2c8;border-bottom:1px solid var(--bdr);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td:first-child{color:var(--m);font-weight:600}
+
+/* ── FLOW BOXES ── */
+.flow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fb{border-radius:8px;padding:7px 13px;font-size:.65rem;font-weight:600;white-space:nowrap}
+.fbt{background:rgba(0,201,167,.1);border:1px solid rgba(0,201,167,.3);color:var(--teal)}
+.fba{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.3);color:var(--amber)}
+.fbp{background:rgba(157,118,242,.1);border:1px solid rgba(157,118,242,.3);color:var(--purple)}
+.fbg{background:rgba(29,197,117,.1);border:1px solid rgba(29,197,117,.3);color:var(--green)}
+.fbb{background:rgba(91,156,246,.1);border:1px solid rgba(91,156,246,.3);color:var(--blue)}
+.arr{color:#1e2e3e;font-size:1rem;flex-shrink:0}
+
+/* ── CHECKLIST ── */
+.chk{list-style:none;display:flex;flex-direction:column;gap:6px}
+.chk li{display:flex;align-items:flex-start;gap:8px;font-size:.68rem;color:#9ab2c8;line-height:1.62;padding-bottom:6px;border-bottom:1px solid var(--bdr)}
+.chk li:last-child{border-bottom:none;padding-bottom:0}
+
+/* ── BAR CHART ── */
+.bars{display:flex;flex-direction:column;gap:9px}
+.brow{display:flex;align-items:center;gap:10px}
+.blbl{font-size:.62rem;font-weight:700;width:36px;flex-shrink:0}
+.btrk{flex:1;height:24px;background:rgba(255,255,255,.03);border-radius:5px;overflow:hidden}
+.bfil{height:100%;border-radius:5px;display:flex;align-items:center;padding-left:9px;font-size:.6rem;font-weight:700;color:rgba(0,0,0,.75)}
+.bnot{font-size:.6rem;color:var(--m);width:95px;flex-shrink:0}
+
+/* ── PROGRESS BAR ── */
+#pb{position:fixed;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--purple));transition:width .3s ease;z-index:999}
+
+/* ── NAV ── */
+#nav{
+  position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;
+  background:rgba(9,17,30,.94);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:100px;
+  padding:6px 16px;
+  z-index:999;
+  box-shadow:0 4px 24px rgba(0,0,0,.55);
+}
+.nbtn{
+  width:28px;height:28px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.05);
+  color:#d8e8f4;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;
+  transition:all .14s;
+}
+.nbtn:hover:not([disabled]){background:var(--teal);border-color:var(--teal);color:#000}
+.nbtn[disabled]{opacity:.18;cursor:not-allowed}
+#sc{font-size:.6rem;color:var(--m);min-width:46px;text-align:center}
+#kh{position:fixed;bottom:17px;right:18px;font-size:.46rem;color:#0c1a27}
+
+/* ── UTILITY ── */
+.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.flex1{flex:1;min-height:0}
+strong{color:#edf2f8;font-weight:600}
+em{color:var(--amber);font-style:normal}
+.tc{text-align:center}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ════════════════════════════════════
+  SLIDE 01  COVER
+════════════════════════════════════ -->
+<div class="slide cv active">
+  <p class="eyebrow">AI Engineering Series · 2026</p>
+  <h1 class="ctitle">AI <span class="hi">Engineering</span></h1>
+  <p class="csub">
+    The 7 core concepts every developer needs to know —<br>
+    explained simply, with real examples, no maths required
+  </p>
+  <div class="cdiv"></div>
+  <div class="ctags">
+    <span class="ctag">🧠 LLMs</span>
+    <span class="ctag">📚 RAG</span>
+    <span class="ctag">🔌 MCP</span>
+    <span class="ctag">🎯 Fine-Tuning</span>
+    <span class="ctag">🤝 LoRA</span>
+    <span class="ctag">📦 Quantization</span>
+    <span class="ctag">🤖 AI Agents</span>
+  </div>
+  <p class="cauthor">Abu Sayed Chowdhury &nbsp;·&nbsp; Senior Software Engineer</p>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 02  WHY THIS MATTERS
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">The Goal</div>
+    <div class="httl">Every developer needs AI Engineering today</div>
+    <div class="hsub">Not a researcher. Not a data scientist. You — as a software engineer.</div>
+  </div>
+  <div class="cols c2">
+    <div class="col">
+      <div class="analogy">
+        <strong>AI Engineering is NOT about building AI models.</strong><br><br>
+        It's about <em>using existing AI</em> — the same way you use a database or a REST API.<br><br>
+        Models like Claude and GPT already exist. Your job is to <em>connect them to real problems</em> and build products people actually use.
+      </div>
+      <div class="note nt mt10">
+        ✅ &nbsp;If you can write code, you can start doing AI Engineering <strong>today</strong>.
+      </div>
+      <div class="note na mt8">
+        ⚡ &nbsp;Every concept in this deck is practical — with working code examples.
+      </div>
+    </div>
+    <div class="cards g2" style="align-content:start">
+      <div class="card ct"><span class="ci">🆚</span><div class="cttl">AI Eng vs ML</div><div class="ctxt">Use models, don't build them</div></div>
+      <div class="card ca"><span class="ci">🧠</span><div class="cttl">LLMs</div><div class="ctxt">What they can and can't do</div></div>
+      <div class="card ct"><span class="ci">📚</span><div class="cttl">RAG</div><div class="ctxt">Plug your documents into AI</div></div>
+      <div class="card cp"><span class="ci">🔌</span><div class="cttl">MCP</div><div class="ctxt">Connect AI to any tool or API</div></div>
+      <div class="card ca"><span class="ci">🎯</span><div class="cttl">Fine-Tuning & LoRA</div><div class="ctxt">Make AI expert in your domain</div></div>
+      <div class="card cg"><span class="ci">📦</span><div class="cttl">Quantization</div><div class="ctxt">Run big AI on small hardware</div></div>
+      <div class="card cb"><span class="ci">🤖</span><div class="cttl">AI Agents</div><div class="ctxt">AI that acts, not just answers</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 03  SECTION — AI ENG vs ML
+════════════════════════════════════ -->
+<div class="slide sc" style="background:radial-gradient(ellipse 60% 70% at center,rgba(0,201,167,.06) 0%,transparent 100%)">
+  <p class="snum">Section 01 of 07</p>
+  <div class="sline lt"></div>
+  <div class="sicon">🆚</div>
+  <h2 class="sttl">AI Engineering<br>vs Machine Learning</h2>
+  <p class="ssub">They sound similar — but they are very different jobs.<br>Let's settle this once and for all.</p>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 04  AI ENG vs ML — TABLE
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 01</div>
+    <div class="httl">AI Engineering vs Machine Learning</div>
+    <div class="hsub">One builds the engine. The other drives the car.</div>
+  </div>
+  <div class="cols c4060" style="align-items:start">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Question</th>
+          <th>🔬 Machine Learning</th>
+          <th>⚡ AI Engineering</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>What do you do?</td><td><strong>Build</strong> models from scratch</td><td><strong>Use & connect</strong> existing models</td></tr>
+        <tr><td>Who does it?</td><td>Data scientists, researchers</td><td>Software engineers — <em>like us</em></td></tr>
+        <tr><td>What do you need?</td><td>Huge datasets, months of training, expensive GPUs</td><td>An API key, good prompts, a clear goal</td></tr>
+        <tr><td>Key skills</td><td>Statistics, PyTorch, linear algebra</td><td>APIs, prompting, RAG, Agents, MCP</td></tr>
+        <tr><td>Real example</td><td>Training GPT-4 from zero</td><td>Building an app <em>on top of</em> GPT-4</td></tr>
+        <tr><td>Time to start</td><td>Months of learning first</td><td><strong>Today</strong>, with existing coding skills</td></tr>
+      </tbody>
+    </table>
+    <div class="col" style="gap:12px">
+      <div class="analogy">
+        <strong>🚗 The car analogy</strong><br><br>
+        ML engineers <em>design and build cars</em> — engine, chassis, everything.<br><br>
+        AI engineers <em>drive those cars</em> to deliver packages, run routes, and build services.<br><br>
+        You don't need to know how to build a car to be an excellent driver.
+      </div>
+      <div class="note nt">
+        ✅ &nbsp;This entire deck is <strong>AI Engineering</strong> — using AI, not building it.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 05  SECTION — LLMs
+════════════════════════════════════ -->
+<div class="slide sc" style="background:radial-gradient(ellipse 60% 70% at center,rgba(157,118,242,.06) 0%,transparent 100%)">
+  <p class="snum">Section 02 of 07</p>
+  <div class="sline lp"></div>
+  <div class="sicon">🧠</div>
+  <h2 class="sttl">How LLMs Work</h2>
+  <p class="ssub">What is happening inside ChatGPT, Claude, Gemini?<br>And why can't they answer "what happened today?"</p>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 06  WHAT IS AN LLM
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 02 · LLMs</div>
+    <div class="httl">What is an LLM?</div>
+    <div class="hsub">Large Language Model — a model trained to understand and generate text</div>
+  </div>
+  <div class="cols c2">
+    <div class="col">
+      <ul class="chk">
+        <li><span>📖</span><span>Trained on <strong>billions of text documents</strong> — books, websites, Wikipedia, code</span></li>
+        <li><span>🔢</span><span>All that knowledge is compressed into <strong>numbers called parameters</strong> (weights)</span></li>
+        <li><span>📸</span><span>Think of it as a <strong>knowledge snapshot</strong> taken on one specific date — then frozen</span></li>
+        <li><span>🔒</span><span>After training, the model is <strong>locked</strong> — it cannot learn new things on its own</span></li>
+        <li><span>💬</span><span>You send it a <strong>prompt</strong> (your message) and it predicts the most likely useful reply</span></li>
+      </ul>
+      <div class="analogy mt10">
+        <strong>📚 Library analogy</strong><br><br>
+        Imagine a person who read <em>every book in existence</em> until 2024, then was locked in a room with no internet or newspapers.<br><br>
+        They're incredibly knowledgeable — but <em>frozen in time</em>. Ask them about yesterday's news and they genuinely don't know.
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:230px">
+        <!-- glow -->
+        <ellipse cx="130" cy="120" rx="95" ry="88" fill="rgba(157,118,242,.05)"/>
+        <!-- brain circle -->
+        <circle cx="130" cy="112" r="82" fill="var(--s1)" stroke="rgba(157,118,242,.35)" stroke-width="1.8"/>
+        <!-- brain emoji -->
+        <text x="130" y="96" text-anchor="middle" font-size="34">🧠</text>
+        <text x="130" y="126" text-anchor="middle" fill="#9d76f2" font-size="10.5" font-weight="700">Parameters &amp; Weights</text>
+        <text x="130" y="143" text-anchor="middle" fill="var(--m)" font-size="9">Billions of frozen numbers</text>
+        <!-- lock -->
+        <text x="130" y="178" text-anchor="middle" font-size="24">🔒</text>
+        <text x="130" y="200" text-anchor="middle" fill="#f07878" font-size="9.5" font-weight="700">Knowledge Cutoff Date</text>
+        <text x="130" y="215" text-anchor="middle" fill="var(--m)" font-size="8.5">Cannot update on its own</text>
+        <!-- Training sources -->
+        <text x="32"  y="268" text-anchor="middle" fill="var(--teal)" font-size="8">📄 Articles</text>
+        <text x="130" y="276" text-anchor="middle" fill="var(--teal)" font-size="8">💻 Code</text>
+        <text x="228" y="268" text-anchor="middle" fill="var(--teal)" font-size="8">📚 Books</text>
+        <line x1="32"  y1="260" x2="85"  y2="230" stroke="var(--teal)" stroke-width="1" stroke-dasharray="4" opacity=".4"/>
+        <line x1="130" y1="268" x2="130" y2="236" stroke="var(--teal)" stroke-width="1" stroke-dasharray="4" opacity=".4"/>
+        <line x1="228" y1="260" x2="175" y2="230" stroke="var(--teal)" stroke-width="1" stroke-dasharray="4" opacity=".4"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 07  THE OFFLINE PROBLEM
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 02 · LLMs</div>
+    <div class="httl">The "Offline Directory" Problem</div>
+    <div class="hsub">LLMs are powerful but frozen — they have a knowledge cutoff date</div>
+  </div>
+  <div class="cols c2">
+    <div class="col">
+      <div class="analogy">
+        <strong>📞 Old phone book analogy</strong><br><br>
+        An LLM is like a phone book printed in 2023. It has millions of entries — but if someone moved, changed number, or a new business opened, the book has <em>absolutely no idea</em>.<br><br>
+        It's not broken. It's just frozen in time.
+      </div>
+      <div class="note na mt10">
+        ⚠️ &nbsp;Ask Claude "what's today's weather?" — it can't answer. Ask about your company's internal policy PDF — it can't answer.
+      </div>
+      <div class="note nt mt8">
+        💡 &nbsp;<strong>Two solutions exist:</strong> RAG gives the LLM your documents. MCP gives it tools. We'll learn both.
+      </div>
+    </div>
+    <div class="col" style="gap:10px">
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Three things LLMs can't do by default</div>
+      <div class="card cr">
+        <span class="ci">📅</span>
+        <div class="cttl">Know recent events</div>
+        <div class="ctxt">Training has a cutoff date. Ask about last week's news — no idea.</div>
+      </div>
+      <div class="card cr">
+        <span class="ci">🗄️</span>
+        <div class="cttl">Access your private data</div>
+        <div class="ctxt">Can't read your company's database, internal wiki, or private PDF.</div>
+      </div>
+      <div class="card cr">
+        <span class="ci">🔗</span>
+        <div class="cttl">Call external APIs</div>
+        <div class="ctxt">Can't check weather, book a cab, or create a Jira ticket — by default.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 08  SECTION — RAG
+════════════════════════════════════ -->
+<div class="slide sc" style="background:radial-gradient(ellipse 60% 70% at center,rgba(245,166,35,.05) 0%,transparent 100%)">
+  <p class="snum">Section 03 of 07</p>
+  <div class="sline la"></div>
+  <div class="sicon">📚</div>
+  <h2 class="sttl">RAG</h2>
+  <p class="ssub">Retrieval-Augmented Generation —<br>Give the LLM a cheat sheet before it answers</p>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 09  WHAT IS RAG
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 03 · RAG</div>
+    <div class="httl">RAG — What is it?</div>
+    <div class="hsub">Search your documents, then pass the result to the LLM as extra context</div>
+  </div>
+  <div class="cols c2">
+    <div class="col">
+      <div class="analogy">
+        <strong>📝 Open-book exam analogy</strong><br><br>
+        Imagine a student who read everything up to 2024 — but today's exam is about 2025 rules.<br><br>
+        RAG lets that student <em>open the 2025 handbook</em> during the exam.<br><br>
+        The student's intelligence (LLM) + the fresh document (retrieved chunk) = the perfect answer.
+      </div>
+      <div class="mt10" style="font-size:.65rem;color:var(--m);font-weight:700;margin-bottom:6px">How it works — step by step</div>
+      <div class="flow" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <div class="flow"><div class="fb fbt">❓ User asks</div><span class="arr">→</span><div class="fb fba">🔍 Search docs</div><span class="arr">→</span><div class="fb fbp">📋 Best chunk</div></div>
+        <div class="flow"><div class="fb fbp">📋 Chunk</div><span class="arr">+</span><div class="fb fbt">❓ Question</div><span class="arr">→</span><div class="fb fbg">🧠 LLM → Answer ✅</div></div>
+      </div>
+      <div class="note nt mt10">
+        ✅ &nbsp;Works with: PDFs, Word docs, websites, databases, Notion, Confluence — anything text-based
+      </div>
+    </div>
+    <div class="col">
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;margin-bottom:8px">The 5 steps in detail</div>
+      <div class="steps">
+        <div class="step"><div class="sn st">1</div><div><strong>Split</strong> your documents into small paragraphs (called "chunks")</div></div>
+        <div class="step"><div class="sn st">2</div><div><strong>Convert</strong> each chunk into numbers that represent its meaning (embeddings)</div></div>
+        <div class="step"><div class="sn sa">3</div><div><strong>Store</strong> those numbers in a vector database (like Pinecone or Chroma)</div></div>
+        <div class="step"><div class="sn sa">4</div><div>When user asks → <strong>search</strong> for chunks that are most similar to the question</div></div>
+        <div class="step"><div class="sn sg">5</div><div><strong>Send</strong> matching chunks + question to the LLM → it answers using your data ✅</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 10  RAG — CODE EXAMPLE
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 03 · RAG</div>
+    <div class="httl">RAG — Simple code example</div>
+    <div class="hsub">Scenario: a chatbot that answers questions about your company's HR leave policy PDF</div>
+  </div>
+  <div class="cols c4060">
+    <div class="col">
+      <div class="note na">
+        <strong>Without RAG:</strong><br>
+        User: "How many sick days do I get?"<br>
+        LLM: <em>"I don't have access to your company policy."</em>
+      </div>
+      <div class="note ng mt8">
+        <strong>With RAG:</strong><br>
+        User: "How many sick days do I get?"<br>
+        LLM: <em>"You get 14 sick days per year, per the 2025 Leave Policy."</em>
+      </div>
+      <div class="analogy mt10">
+        The LLM didn't "know" this. We <strong>retrieved</strong> the relevant paragraph from the PDF and <em>handed it</em> to the LLM with the question.
+      </div>
+    </div>
+<div class="code flex1"><span class="cm"># Simplified RAG pipeline in Python</span>
+<span class="cm"># (real apps use a vector DB for step 1)</span>
+
+<span class="cm"># Step 1: retrieved chunk from the PDF</span>
+context = <span class="cs">"""
+Leave Policy 2025:
+  - Annual leave: 18 days per year
+  - Sick leave:   14 days per year
+  - Carry forward: up to 5 days
+"""</span>
+
+<span class="cm"># Step 2: user's question</span>
+question = <span class="cs">"How many sick days do I get?"</span>
+
+<span class="cm"># Step 3: build prompt = context + question</span>
+prompt = <span class="cs">f"""Answer ONLY using the policy below.
+
+Policy:
+{context}
+
+Question: {question}
+"""</span>
+
+<span class="cm"># Step 4: send to LLM — it answers from YOUR data</span>
+<span class="co"># → "You get 14 sick days per year."</span>
+
+<span class="cm"># Without RAG the LLM would have said:</span>
+<span class="co"># → "I don't have access to your company policy."</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 11  SECTION — MCP
+════════════════════════════════════ -->
+<div class="slide sc" style="background:radial-gradient(ellipse 60% 70% at center,rgba(0,201,167,.06) 0%,transparent 100%)">
+  <p class="snum">Section 04 of 07</p>
+  <div class="sline lt"></div>
+  <div class="sicon">🔌</div>
+  <h2 class="sttl">MCP</h2>
+  <p class="ssub">Model Context Protocol —<br>The USB-C for AI. One standard to connect LLMs to anything.</p>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 12  WHAT IS MCP
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 04 · MCP</div>
+    <div class="httl">MCP — What is it?</div>
+    <div class="hsub">A universal standard that lets LLMs connect to external tools, APIs, and data sources</div>
+  </div>
+  <div class="cols c2">
+    <div class="col">
+      <div class="analogy">
+        <strong>🔌 USB-C analogy</strong><br><br>
+        Before USB-C, every device had a different charger. Every laptop, phone, and tablet used a different cable. It was chaos.<br><br>
+        USB-C became the <em>one universal standard</em> — plug any device into any charger.<br><br>
+        <strong>MCP is USB-C for AI.</strong> One standard protocol to connect any LLM to any tool — files, databases, APIs, anything.
+      </div>
+      <div class="note nt mt10">
+        🏗️ &nbsp;Created by <strong>Anthropic</strong> in 2024 · Open source · Works with Claude, GPT-4, Gemini and more
+      </div>
+      <div class="note nbx mt8">
+        🔑 &nbsp;<strong>Key difference from RAG:</strong> RAG <em>reads</em> your data. MCP lets the LLM <em>act</em> — send emails, create tickets, call APIs.
+      </div>
+    </div>
+    <div class="col" style="gap:9px">
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;margin-bottom:4px">With MCP, an LLM can connect to:</div>
+      <div class="card ct">
+        <span class="ci">📂</span>
+        <div class="cttl">Your File System</div>
+        <div class="ctxt">Read and write documents on your computer — Claude can work with your actual files.</div>
+      </div>
+      <div class="card ca">
+        <span class="ci">🌐</span>
+        <div class="cttl">Any Web API</div>
+        <div class="ctxt">GitHub, Slack, Jira, your payment gateway, weather APIs — anything with an API.</div>
+      </div>
+      <div class="card cp">
+        <span class="ci">🗄️</span>
+        <div class="cttl">Live Databases</div>
+        <div class="ctxt">Query real data in real time — no need to re-train the model.</div>
+      </div>
+      <div class="card cg">
+        <span class="ci">🛠️</span>
+        <div class="cttl">Custom Tools You Build</div>
+        <div class="ctxt">Any function, script, or backend endpoint you want the LLM to be able to call.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 13  MCP ARCHITECTURE
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 04 · MCP</div>
+    <div class="httl">MCP — How it works inside</div>
+    <div class="hsub">Three players: the Host (your app), the Protocol (shared language), and Servers (tools)</div>
+  </div>
+  <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg" style="flex:1;width:100%;max-width:820px;margin:0 auto">
+    <defs>
+      <marker id="a1" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5 z" fill="#00c9a7"/></marker>
+      <marker id="a2" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5 z" fill="#293e52"/></marker>
+    </defs>
+
+    <!-- HOST box -->
+    <rect x="8" y="14" width="218" height="270" rx="14" fill="var(--s1)" stroke="rgba(0,201,167,.3)" stroke-width="1.5"/>
+    <text x="117" y="40" text-anchor="middle" fill="var(--m)" font-size="8.5" font-weight="700" letter-spacing="1">YOUR APP (HOST)</text>
+    <text x="117" y="56" text-anchor="middle" fill="#1f3245" font-size="7.5">e.g. Claude Desktop</text>
+
+    <!-- LLM inside host -->
+    <rect x="26" y="66" width="182" height="54" rx="9" fill="rgba(157,118,242,.12)" stroke="rgba(157,118,242,.3)" stroke-width="1.2"/>
+    <text x="117" y="89" text-anchor="middle" font-size="15">🧠</text>
+    <text x="117" y="106" text-anchor="middle" fill="#9d76f2" font-size="10" font-weight="700">LLM (Claude / GPT)</text>
+
+    <!-- connector line inside host -->
+    <line x1="117" y1="120" x2="117" y2="144" stroke="#162236" stroke-width="1.5"/>
+
+    <!-- MCP Client inside host -->
+    <rect x="26" y="144" width="182" height="54" rx="9" fill="rgba(0,201,167,.1)" stroke="rgba(0,201,167,.28)" stroke-width="1.2"/>
+    <text x="117" y="167" text-anchor="middle" font-size="15">🔗</text>
+    <text x="117" y="184" text-anchor="middle" fill="var(--teal)" font-size="10" font-weight="700">MCP Client</text>
+
+    <!-- HOST note -->
+    <text x="117" y="264" text-anchor="middle" fill="#1a2f42" font-size="7.5" font-style="italic">lives inside your application</text>
+
+    <!-- PROTOCOL box (dashed) -->
+    <rect x="264" y="80" width="172" height="140" rx="11" fill="rgba(245,166,35,.04)" stroke="rgba(245,166,35,.22)" stroke-width="1.5" stroke-dasharray="6,3"/>
+    <text x="350" y="116" text-anchor="middle" fill="var(--amber)" font-size="10.5" font-weight="700">📡 MCP Protocol</text>
+    <text x="350" y="134" text-anchor="middle" fill="var(--m)" font-size="8.5">JSON-RPC messages</text>
+    <text x="350" y="152" text-anchor="middle" fill="var(--amber)" font-size="8.5">"What tools exist?"</text>
+    <text x="350" y="168" text-anchor="middle" fill="var(--amber)" font-size="8.5">"Call this tool now"</text>
+    <text x="350" y="186" text-anchor="middle" fill="var(--m)" font-size="7.5">Transport: STDIO · HTTP · SSE</text>
+
+    <!-- Arrows Host ↔ Protocol -->
+    <line x1="208" y1="167" x2="264" y2="152" stroke="var(--teal)" stroke-width="1.5" marker-end="url(#a1)"/>
+    <line x1="264" y1="178" x2="208" y2="190" stroke="var(--teal)" stroke-width="1.5" marker-end="url(#a1)"/>
+
+    <!-- SERVER A -->
+    <rect x="478" y="14" width="162" height="128" rx="12" fill="var(--s1)" stroke="rgba(29,197,117,.3)" stroke-width="1.5"/>
+    <text x="559" y="44" text-anchor="middle" fill="var(--green)" font-size="10.5" font-weight="700">MCP Server A</text>
+    <text x="559" y="60" text-anchor="middle" fill="var(--m)" font-size="8">📂 File System</text>
+    <rect x="496" y="70" width="126" height="22" rx="6" fill="rgba(29,197,117,.08)"/>
+    <text x="559" y="85" text-anchor="middle" fill="var(--green)" font-size="7.5">🛠 read_file · write_file</text>
+    <rect x="496" y="98" width="126" height="22" rx="6" fill="rgba(29,197,117,.08)"/>
+    <text x="559" y="113" text-anchor="middle" fill="var(--green)" font-size="7.5">📋 list directory</text>
+
+    <!-- SERVER B -->
+    <rect x="478" y="162" width="162" height="122" rx="12" fill="var(--s1)" stroke="rgba(157,118,242,.3)" stroke-width="1.5"/>
+    <text x="559" y="190" text-anchor="middle" fill="#9d76f2" font-size="10.5" font-weight="700">MCP Server B</text>
+    <text x="559" y="206" text-anchor="middle" fill="var(--m)" font-size="8">🌐 GitHub API</text>
+    <rect x="496" y="214" width="126" height="22" rx="6" fill="rgba(157,118,242,.08)"/>
+    <text x="559" y="229" text-anchor="middle" fill="#9d76f2" font-size="7.5">🛠 list_repos · create_pr</text>
+    <rect x="496" y="242" width="126" height="22" rx="6" fill="rgba(157,118,242,.08)"/>
+    <text x="559" y="257" text-anchor="middle" fill="#9d76f2" font-size="7.5">📋 file contents</text>
+
+    <!-- Protocol → Servers -->
+    <line x1="436" y1="152" x2="478" y2="82"  stroke="rgba(29,197,117,.5)"  stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a2)"/>
+    <line x1="436" y1="168" x2="478" y2="224" stroke="rgba(157,118,242,.5)" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#a2)"/>
+
+    <!-- External -->
+    <rect x="656" y="34"  width="156" height="32" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+    <text x="734" y="54" text-anchor="middle" fill="#243040" font-size="8">💾 Local File System</text>
+    <line x1="640" y1="72" x2="656" y2="50" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+
+    <rect x="656" y="178" width="156" height="32" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+    <text x="734" y="198" text-anchor="middle" fill="#243040" font-size="8">🌍 github.com API</text>
+    <line x1="640" y1="210" x2="656" y2="194" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+
+    <!-- Labels at bottom -->
+    <text x="117" y="316" text-anchor="middle" fill="#1e3048" font-size="8" font-weight="600">① Your Application</text>
+    <text x="350" y="316" text-anchor="middle" fill="#2a3e20" font-size="8" font-weight="600">② Standard Protocol</text>
+    <text x="559" y="316" text-anchor="middle" fill="#1e3048" font-size="8" font-weight="600">③ MCP Servers (Tools)</text>
+  </svg>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 14  MCP — 3 PRIMITIVES
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 04 · MCP</div>
+    <div class="httl">MCP — 3 things a Server can offer</div>
+    <div class="hsub">Every MCP Server exposes one or more of these three building blocks</div>
+  </div>
+  <div class="cols c3" style="align-items:start">
+    <div class="col">
+      <div class="card ct" style="margin-bottom:10px">
+        <span class="ci">🛠️</span>
+        <div class="cttl" style="font-size:.8rem;margin-bottom:6px">1. Tools</div>
+        <div class="ctxt" style="font-size:.7rem;line-height:1.65">
+          <strong>Actions the LLM can call</strong> to do something in the real world.<br><br>
+          The LLM <em>decides when to call them</em> based on the conversation.<br><br>
+          Examples:<br>
+          • <code style="color:var(--teal);font-family:monospace">send_email(to, body)</code><br>
+          • <code style="color:var(--teal);font-family:monospace">search_web(query)</code><br>
+          • <code style="color:var(--teal);font-family:monospace">create_ticket(title)</code>
+        </div>
+      </div>
+      <div class="note nt">⚡ &nbsp;Most powerful — enables real-world actions</div>
+    </div>
+    <div class="col">
+      <div class="card ca" style="margin-bottom:10px">
+        <span class="ci">📋</span>
+        <div class="cttl" style="font-size:.8rem;margin-bottom:6px">2. Resources</div>
+        <div class="ctxt" style="font-size:.7rem;line-height:1.65">
+          <strong>Data the LLM can read</strong> — like files, database rows, or API responses.<br><br>
+          Think of them as smart attachments the LLM can request.<br><br>
+          Examples:<br>
+          • <code style="color:var(--amber);font-family:monospace">file://README.md</code><br>
+          • <code style="color:var(--amber);font-family:monospace">db://users/42</code><br>
+          • <code style="color:var(--amber);font-family:monospace">api://products/list</code>
+        </div>
+      </div>
+      <div class="note na">📖 &nbsp;Read-only — provides context to the LLM</div>
+    </div>
+    <div class="col">
+      <div class="card cp" style="margin-bottom:10px">
+        <span class="ci">💬</span>
+        <div class="cttl" style="font-size:.8rem;margin-bottom:6px">3. Prompts</div>
+        <div class="ctxt" style="font-size:.7rem;line-height:1.65">
+          <strong>Pre-built prompt templates</strong> stored on the server — reusable instructions your team defines once.<br><br>
+          Examples:<br>
+          • <code style="color:var(--purple);font-family:monospace">summarise_ticket</code><br>
+          • <code style="color:var(--purple);font-family:monospace">review_my_code</code><br>
+          • <code style="color:var(--purple);font-family:monospace">draft_email_reply</code>
+        </div>
+      </div>
+      <div class="note nbx">🔄 &nbsp;Reusable — write once, use everywhere</div>
+    </div>
+  </div>
+  <div class="analogy mt12">
+    <strong>🍕 Pizza shop analogy:</strong>&nbsp;&nbsp;
+    <em>Tools</em> = the chef's actions (bake, cut, box the pizza). &nbsp;
+    <em>Resources</em> = the menu and ingredient inventory. &nbsp;
+    <em>Prompts</em> = the standard recipes saved in the cookbook.
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 15  MCP — CODE EXAMPLE
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 04 · MCP</div>
+    <div class="httl">MCP — Simplest possible example</div>
+    <div class="hsub">Build a server that gives Claude the ability to tell the current time — something it can't do alone</div>
+  </div>
+  <div class="cols c4060">
+    <div class="col">
+      <div class="note na">
+        <strong>The problem:</strong><br>
+        Ask Claude "What time is it now?" and it says:<br>
+        <em>"I don't have access to real-time information."</em>
+      </div>
+      <div class="note ng mt8">
+        <strong>The solution:</strong><br>
+        Build a tiny MCP Server with one tool:<br>
+        <code style="color:var(--teal);font-family:monospace">get_current_time()</code><br>
+        Now Claude can call it whenever needed.
+      </div>
+      <div class="steps mt10">
+        <div class="step"><div class="sn st">1</div><div><strong>Write</strong> the MCP server with one tool function</div></div>
+        <div class="step"><div class="sn st">2</div><div><strong>Register</strong> it in Claude Desktop's config file</div></div>
+        <div class="step"><div class="sn sa">3</div><div>Claude <strong>sees</strong> the tool automatically on startup</div></div>
+        <div class="step"><div class="sn sg">4</div><div>User asks → Claude <strong>calls</strong> the tool → returns accurate answer ✅</div></div>
+      </div>
+    </div>
+<div class="code flex1"><span class="cm"># time_server.py — a minimal MCP Server</span>
+<span class="ck">from</span> mcp <span class="ck">import</span> FastMCP
+<span class="ck">from</span> datetime <span class="ck">import</span> datetime
+
+<span class="cm"># 1. Create your MCP Server</span>
+mcp = <span class="cf">FastMCP</span>(<span class="cs">"My Time Server"</span>)
+
+<span class="cm"># 2. Define a tool using a decorator</span>
+<span class="cd">@mcp.tool()</span>
+<span class="ck">def</span> <span class="cf">get_current_time</span>() -> <span class="cf">str</span>:
+    <span class="cs">"""Returns the current date and time."""</span>
+    <span class="ck">return</span> datetime.<span class="cf">now</span>().<span class="cf">strftime</span>(
+        <span class="cs">"%A, %B %d %Y at %H:%M"</span>
+    )
+
+<span class="cm"># 3. Start the server</span>
+<span class="ck">if</span> __name__ == <span class="cs">"__main__"</span>:
+    mcp.<span class="cf">run</span>()
+
+
+<span class="cm"># ── Before adding this MCP Server ──────</span>
+<span class="cm"># User:   "What time is it?"</span>
+<span class="co"># Claude: "I don't have real-time access."</span>
+
+<span class="cm"># ── After adding this MCP Server ───────</span>
+<span class="cm"># User:   "What time is it?"</span>
+<span class="cm"># Claude: calls get_current_time()</span>
+<span class="co"># Claude: "It's Tuesday, May 12 2026 at 14:32"</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 16  RAG vs MCP
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 04 · MCP</div>
+    <div class="httl">RAG vs MCP — When to use which?</div>
+    <div class="hsub">They solve different problems — you'll often use both in the same app</div>
+  </div>
+  <div class="cols c3">
+    <div class="col">
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">📚 Use RAG when…</div>
+      <ul class="chk">
+        <li><span>✅</span><span>You want to <strong>answer questions</strong> from your own documents</span></li>
+        <li><span>✅</span><span>Data is <strong>static</strong> — PDFs, wikis, FAQs, Notion pages</span></li>
+        <li><span>✅</span><span>The LLM just needs to <strong>read and answer</strong> — no action required</span></li>
+        <li><span>✅</span><span>Example: <em>"What does our refund policy say?"</em></span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">🔌 Use MCP when…</div>
+      <ul class="chk">
+        <li><span>✅</span><span>You need the LLM to <strong>take a real action</strong> in the world</span></li>
+        <li><span>✅</span><span>Data is <strong>live</strong> and changes constantly</span></li>
+        <li><span>✅</span><span>You want to connect to <strong>external services</strong> and APIs</span></li>
+        <li><span>✅</span><span>Example: <em>"Book me a cab"</em> or <em>"Create a Jira ticket"</em></span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">🤝 Use both together when…</div>
+      <ul class="chk">
+        <li><span>✅</span><span>You need to <strong>search your docs</strong> AND <strong>act on results</strong></span></li>
+        <li><span>✅</span><span>Most real-world production apps use both</span></li>
+      </ul>
+      <div class="note nt mt10">
+        <strong>Real example:</strong><br>
+        1. <em>RAG:</em> Find the refund policy from PDF<br>
+        2. <em>MCP:</em> Actually execute the refund via API
+      </div>
+      <table class="tbl mt10">
+        <thead><tr><th></th><th>RAG</th><th>MCP</th></tr></thead>
+        <tbody>
+          <tr><td>Takes action?</td><td>❌ No</td><td>✅ Yes</td></tr>
+          <tr><td>Data source</td><td>Static docs</td><td>Live APIs</td></tr>
+          <tr><td>LLM role</td><td>Read & answer</td><td>Decide & act</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 17  SECTION — FINE-TUNING
+════════════════════════════════════ -->
+<div class="slide sc" style="background:radial-gradient(ellipse 60% 70% at center,rgba(157,118,242,.06) 0%,transparent 100%)">
+  <p class="snum">Section 05 of 07</p>
+  <div class="sline lp"></div>
+  <div class="sicon">🎯</div>
+  <h2 class="sttl">Fine-Tuning &amp; LoRA</h2>
+  <p class="ssub">Teach the model your domain — without rebuilding it from scratch</p>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 18  FINE-TUNING
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 05 · Fine-Tuning</div>
+    <div class="httl">Fine-Tuning — Teaching the model your world</div>
+    <div class="hsub">A general LLM knows everything broadly. Fine-tuning makes it deeply expert in your specific domain.</div>
+  </div>
+  <div class="cols c2">
+    <div class="col">
+      <div class="analogy">
+        <strong>🏥 Doctor analogy</strong><br><br>
+        A general-practice doctor knows about all illnesses in general.<br><br>
+        A cardiologist went through <em>extra training</em> specifically on hearts — they know the exact terminology, procedures, drug interactions, and protocols for that one domain.<br><br>
+        Fine-tuning turns a general LLM into a domain specialist.
+      </div>
+      <div class="note na mt10">
+        ⚠️ &nbsp;<strong>Don't fine-tune first.</strong> Always try prompting, then RAG. Fine-tuning costs real money and time — use it only when those aren't enough.
+      </div>
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-top:10px;margin-bottom:6px">The right order to try</div>
+      <div class="flow">
+        <div class="fb fbt">Prompting</div><span class="arr">→</span>
+        <div class="fb fba">RAG</div><span class="arr">→</span>
+        <div class="fb fbp">Fine-Tuning</div>
+      </div>
+    </div>
+    <div class="col">
+      <table class="tbl">
+        <thead><tr><th>Factor</th><th>✍️ Prompting</th><th>🎯 Fine-Tuning</th></tr></thead>
+        <tbody>
+          <tr><td>Speed</td><td>⚡ Minutes</td><td>🐢 Hours to days</td></tr>
+          <tr><td>Cost</td><td>💚 Just API calls</td><td>💸 Training compute</td></tr>
+          <tr><td>Data needed</td><td>None</td><td>100–10,000+ examples</td></tr>
+          <tr><td>Best for</td><td>General tasks</td><td>Domain-specific style & terms</td></tr>
+          <tr><td>Sticks?</td><td>Repeat every request</td><td>Baked into model</td></tr>
+        </tbody>
+      </table>
+      <div class="col mt10" style="gap:9px">
+        <div class="card cg">
+          <span class="ci">✅</span>
+          <div class="cttl">When fine-tuning is the right call</div>
+          <div class="ctxt">You need the model to <em>always</em> write in your brand's style, use your internal terminology, or follow your specific output format — and prompting alone can't get you there consistently.</div>
+        </div>
+        <div class="card cr">
+          <span class="ci">❌</span>
+          <div class="cttl">When it's NOT the right call</div>
+          <div class="ctxt">You just need to answer questions from a PDF (use RAG). Or a clear system prompt already fixes the problem. Fine-tuning for this wastes time and money.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 19  LoRA
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 05 · Fine-Tuning</div>
+    <div class="httl">LoRA — Fine-Tuning without the huge bill</div>
+    <div class="hsub">Low-Rank Adaptation — the smart, cheap way to train a model on your data</div>
+  </div>
+  <div class="cols c2">
+    <div class="col">
+      <div class="analogy">
+        <strong>🎨 Wallpaper analogy</strong><br><br>
+        <em>Full fine-tuning</em> = repainting every single wall in a 100-storey skyscraper. Expensive, takes weeks, requires scaffolding everywhere.<br><br>
+        <em>LoRA</em> = putting up removable wallpaper in just a few key rooms. Same beautiful result. 100× cheaper and done in hours.<br><br>
+        The building (base model) is untouched. Only the wallpaper (adapter) changes.
+      </div>
+      <ul class="chk mt10">
+        <li><span>🔒</span><span>Base model is <strong>frozen</strong> — its 175B parameters are not touched at all</span></li>
+        <li><span>⚡</span><span>Only tiny <strong>adapter layers</strong> are trained — about 1% of the model's size</span></li>
+        <li><span>💾</span><span>Adapters are <strong>1–10 MB</strong> files vs 350 GB for the full model</span></li>
+        <li><span>🔄</span><span><strong>Swap adapters</strong> — one base model, many different specialisations</span></li>
+      </ul>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 280 268" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:260px">
+        <!-- Base model -->
+        <rect x="14" y="12" width="252" height="72" rx="12" fill="var(--s1)" stroke="rgba(0,201,167,.35)" stroke-width="1.8"/>
+        <text x="140" y="38" text-anchor="middle" fill="var(--m)" font-size="8" font-weight="700" letter-spacing=".5">FROZEN BASE MODEL (175B params)</text>
+        <text x="140" y="57" text-anchor="middle" fill="var(--teal)" font-size="11" font-weight="700">🧊 Not changed at all</text>
+        <text x="140" y="72" text-anchor="middle" fill="#1e3448" font-size="8">saves 99% of training cost</text>
+
+        <!-- Connector arrows down -->
+        <line x1="76"  y1="84" x2="76"  y2="120" stroke="var(--m)" stroke-width="1.2" stroke-dasharray="4,2"/>
+        <line x1="204" y1="84" x2="204" y2="120" stroke="var(--m)" stroke-width="1.2" stroke-dasharray="4,2"/>
+
+        <!-- Adapter A -->
+        <rect x="14"  y="120" width="116" height="72" rx="10" fill="var(--s1)" stroke="rgba(245,166,35,.35)" stroke-width="1.5"/>
+        <text x="72" y="148" text-anchor="middle" fill="var(--amber)" font-size="10.5" font-weight="700">LoRA Adapter A</text>
+        <text x="72" y="165" text-anchor="middle" fill="var(--m)" font-size="8.5">Medical domain</text>
+        <text x="72" y="182" text-anchor="middle" fill="#1f3245" font-size="8">≈ 5 MB file</text>
+
+        <!-- Adapter B -->
+        <rect x="150" y="120" width="116" height="72" rx="10" fill="var(--s1)" stroke="rgba(157,118,242,.35)" stroke-width="1.5"/>
+        <text x="208" y="148" text-anchor="middle" fill="#9d76f2" font-size="10.5" font-weight="700">LoRA Adapter B</text>
+        <text x="208" y="165" text-anchor="middle" fill="var(--m)" font-size="8.5">Legal domain</text>
+        <text x="208" y="182" text-anchor="middle" fill="#1f3245" font-size="8">≈ 5 MB file</text>
+
+        <text x="140" y="220" text-anchor="middle" fill="var(--m)" font-size="8.5">Swap adapter = different specialist</text>
+        <text x="140" y="236" text-anchor="middle" fill="var(--m)" font-size="8.5">No need to retrain the whole model</text>
+        <text x="140" y="254" text-anchor="middle" fill="var(--teal)" font-size="8.5" font-weight="600">✅ 100× cheaper than full fine-tuning</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 20  SECTION — QUANTIZATION
+════════════════════════════════════ -->
+<div class="slide sc" style="background:radial-gradient(ellipse 60% 70% at center,rgba(29,197,117,.05) 0%,transparent 100%)">
+  <p class="snum">Section 06 of 07</p>
+  <div class="sline lg"></div>
+  <div class="sicon">📦</div>
+  <h2 class="sttl">Quantization</h2>
+  <p class="ssub">Run a 70-billion parameter model on your laptop — no expensive GPU needed</p>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 21  QUANTIZATION
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 06 · Quantization</div>
+    <div class="httl">Quantization — Making models smaller</div>
+    <div class="hsub">Store model weights with fewer bits — less memory, faster, tiny quality loss</div>
+  </div>
+  <div class="cols c2">
+    <div class="col">
+      <div class="analogy">
+        <strong>📷 Photo compression analogy</strong><br><br>
+        A RAW photo from your camera = 50 MB. Perfect quality, huge file.<br><br>
+        The same photo saved as JPEG = 3 MB. You can barely see the difference, but it's 15× smaller and loads instantly.<br><br>
+        <strong>Quantization does exactly this to AI models.</strong><br>
+        Store each weight with fewer bits → model gets 4–8× smaller with less than 2% quality loss.
+      </div>
+      <div class="note ng mt10">
+        ✅ &nbsp;With INT4 quantization, a 70B model goes from 280 GB → <strong>35 GB</strong> — fits on a gaming laptop!
+      </div>
+      <div class="note nt mt8">
+        ✅ &nbsp;Quality drop is usually less than <strong>2%</strong> on most tasks — users can't tell the difference.
+      </div>
+    </div>
+    <div class="col">
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;margin-bottom:12px">Memory required for a 70B model</div>
+      <div class="bars">
+        <div class="brow">
+          <div class="blbl" style="color:var(--red)">FP32</div>
+          <div class="btrk"><div class="bfil" style="width:100%;background:rgba(240,120,120,.55);color:#fca5a5">≈ 280 GB</div></div>
+          <div class="bnot">32 bits per number</div>
+        </div>
+        <div class="brow">
+          <div class="blbl" style="color:var(--amber)">FP16</div>
+          <div class="btrk"><div class="bfil" style="width:50%;background:rgba(245,166,35,.55);color:#fde68a">≈ 140 GB</div></div>
+          <div class="bnot">16 bits per number</div>
+        </div>
+        <div class="brow">
+          <div class="blbl" style="color:var(--green)">INT8</div>
+          <div class="btrk"><div class="bfil" style="width:25%;background:rgba(29,197,117,.55);color:#a7f3cc">≈ 70 GB</div></div>
+          <div class="bnot">8 bits per number</div>
+        </div>
+        <div class="brow">
+          <div class="blbl" style="color:var(--teal)">INT4</div>
+          <div class="btrk"><div class="bfil" style="width:12.5%;background:rgba(0,201,167,.6);color:#5dfdd4">35 GB</div></div>
+          <div class="bnot">🎉 Fits on laptop!</div>
+        </div>
+      </div>
+      <div class="card ct mt12">
+        <span class="ci">🤖</span>
+        <div class="cttl">How to run a quantized model locally — 1 command</div>
+        <div style="background:#090f18;border-radius:7px;padding:8px 10px;font-family:monospace;font-size:.65rem;margin-top:6px;color:var(--teal)">
+          $ ollama run llama3:8b-q4_0<br>
+          <span style="color:var(--m)"># Downloads &amp; runs quantized model locally</span><br>
+          <span style="color:var(--m)"># Only needs ~5 GB RAM · Works offline</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 22  QUANTIZATION — IN PRACTICE
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 06 · Quantization</div>
+    <div class="httl">Quantization — The idea in simple code</div>
+    <div class="hsub">Each model weight is a number — quantization stores that number with fewer bits</div>
+  </div>
+  <div class="cols c4060">
+    <div class="col">
+      <div class="col" style="gap:9px">
+        <div class="card cg">
+          <span class="ci">🤖</span>
+          <div class="cttl">Tools that make this easy</div>
+          <div class="ctxt">
+            <strong>Ollama</strong> — run any LLM locally with one terminal command<br>
+            <strong>LM Studio</strong> — desktop GUI to pick and run local models<br>
+            <strong>llama.cpp</strong> — fast C++ runtime for quantized models
+          </div>
+        </div>
+        <div class="card ct">
+          <span class="ci">💡</span>
+          <div class="cttl">When should you quantize?</div>
+          <div class="ctxt">
+            ✅ Running AI on a device with limited memory<br>
+            ✅ Saving GPU costs in production<br>
+            ✅ Building privacy-first apps (data stays on device)<br>
+            ✅ Offline or edge deployments<br>
+            ⚠️ Avoid for tasks needing very high precision
+          </div>
+        </div>
+      </div>
+    </div>
+<div class="code flex1"><span class="cm"># What quantization does — in plain Python</span>
+
+<span class="cm"># BEFORE: weights stored as 32-bit floats</span>
+<span class="cm"># Takes 4 bytes per number — very precise</span>
+weights_fp32 = [
+    <span class="cn">0.345218</span>,   <span class="cm"># 4 bytes each</span>
+   <span class="cn">-0.987612</span>,
+    <span class="cn">0.123456</span>,
+]
+<span class="cm"># Total: 12 bytes for 3 numbers</span>
+
+<span class="cm"># AFTER: weights stored as 8-bit integers</span>
+<span class="cm"># Takes 1 byte per number — 4× smaller</span>
+weights_int8 = [
+    <span class="cn">44</span>,    <span class="cm"># 1 byte  (was 0.345)</span>
+  <span class="cn">-126</span>,   <span class="cm"># 1 byte  (was -0.987)</span>
+    <span class="cn">16</span>,    <span class="cm"># 1 byte  (was 0.123)</span>
+]
+<span class="cm"># Total: 3 bytes → 4× smaller 🎉</span>
+<span class="cm"># Quality loss? &lt; 2% on most tasks</span>
+
+
+<span class="cm"># ── Run a quantized model locally ──────</span>
+<span class="cm"># Install Ollama, then just run:</span>
+
+<span class="co"># $ ollama run llama3:8b-q4_0</span>
+<span class="cm">#   ↑ INT4 quantized 8-billion param model</span>
+<span class="cm">#   ↑ Uses only ~5 GB RAM</span>
+<span class="cm">#   ↑ Runs on any modern laptop, fully offline</span>
+<span class="co"># &gt;&gt;&gt; "Hello! How can I help you today?"</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 23  SECTION — AI AGENTS
+════════════════════════════════════ -->
+<div class="slide sc" style="background:radial-gradient(ellipse 60% 70% at center,rgba(91,156,246,.06) 0%,transparent 100%)">
+  <p class="snum">Section 07 of 07</p>
+  <div class="sline lb"></div>
+  <div class="sicon">🤖</div>
+  <h2 class="sttl">AI Agents</h2>
+  <p class="ssub">LLMs that don't just talk — they plan, decide, and get things done</p>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 24  WHAT IS AN AGENT
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 07 · AI Agents</div>
+    <div class="httl">AI Agents — What are they?</div>
+    <div class="hsub">A regular LLM answers questions. An AI Agent takes action — step by step — until a goal is complete.</div>
+  </div>
+  <div class="cols c2">
+    <div class="col">
+      <div class="analogy">
+        <strong>👷 Employee analogy</strong><br><br>
+        A regular LLM is like a <em>consultant</em> who gives you great advice in a meeting, then goes home. You still have to do all the work yourself.<br><br>
+        An AI Agent is like an <em>employee</em> who takes that task, figures out the steps, executes them one by one, and comes back to you when it's done.<br><br>
+        The LLM is still the brain — but now it has <strong>hands</strong> (tools) and <strong>keeps working</strong> in a loop.
+      </div>
+      <div class="note nbx mt10">
+        🔄 &nbsp;Key idea: an agent has a <strong>loop</strong>. Think → Act → Observe → Think again → Act again → until done.
+      </div>
+    </div>
+    <div class="col">
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;margin-bottom:8px">The agent loop — step by step</div>
+      <div class="flow" style="margin-bottom:14px">
+        <div class="fb fbt">👁 Perceive</div><span class="arr">→</span>
+        <div class="fb fbp">🧠 Think</div><span class="arr">→</span>
+        <div class="fb fba">⚡ Act</div><span class="arr">→</span>
+        <div class="fb fbg">📊 Observe</div>
+      </div>
+      <div style="font-size:.62rem;color:var(--m);text-align:center;margin-bottom:12px">↑ repeat until goal is reached ↑</div>
+      <div style="font-size:.65rem;color:var(--m);font-weight:700;margin-bottom:8px">Three things an agent needs</div>
+      <div class="cards g3">
+        <div class="card ct">
+          <span class="ci">🎯</span>
+          <div class="cttl">A Goal</div>
+          <div class="ctxt">Clear task to complete</div>
+        </div>
+        <div class="card ca">
+          <span class="ci">🛠️</span>
+          <div class="cttl">Tools</div>
+          <div class="ctxt">Functions it can call to act</div>
+        </div>
+        <div class="card cp">
+          <span class="ci">🗄️</span>
+          <div class="cttl">Memory</div>
+          <div class="ctxt">Remember previous steps</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 25  AGENT — EXAMPLE
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Section 07 · AI Agents</div>
+    <div class="httl">Agent — Step-by-step real example</div>
+    <div class="hsub">Task: <em>"Check if order #12345 is late. If it's more than 3 days delayed, refund it automatically."</em></div>
+  </div>
+  <div class="cols c4060">
+    <div class="col">
+      <div class="steps">
+        <div class="step"><div class="sn st">1</div><div><strong>Plan:</strong> I need to check the order, then decide, then maybe refund.</div></div>
+        <div class="step"><div class="sn st">2</div><div><strong>Act:</strong> Call <code style="color:var(--teal);font-family:monospace">check_order("12345")</code></div></div>
+        <div class="step"><div class="sn sa">3</div><div><strong>Observe:</strong> Order is <em>5 days late</em>. Policy says refund if &gt;3 days late.</div></div>
+        <div class="step"><div class="sn sa">4</div><div><strong>Think:</strong> 5 &gt; 3 → I should issue the refund.</div></div>
+        <div class="step"><div class="sn sg">5</div><div><strong>Act:</strong> Call <code style="color:var(--green);font-family:monospace">issue_refund("12345")</code> → Done ✅</div></div>
+      </div>
+      <div class="note ng mt10">
+        The whole thing ran <strong>without a human in the loop</strong>. The agent planned, checked, decided, and acted by itself.
+      </div>
+      <div class="note na mt8">
+        ⚠️ &nbsp;Always add a <strong>max_iterations</strong> limit. Agents can loop forever if the goal is unclear or tools keep failing.
+      </div>
+    </div>
+<div class="code flex1"><span class="ck">from</span> anthropic <span class="ck">import</span> Anthropic
+
+client = <span class="cf">Anthropic</span>()
+
+<span class="cm"># Define the tools the agent can use</span>
+tools = [
+  {
+    <span class="cs">"name"</span>: <span class="cs">"check_order"</span>,
+    <span class="cs">"description"</span>: <span class="cs">"Check if an order is late and by how many days"</span>,
+    <span class="cs">"input_schema"</span>: {
+      <span class="cs">"type"</span>: <span class="cs">"object"</span>,
+      <span class="cs">"properties"</span>: {<span class="cs">"order_id"</span>: {<span class="cs">"type"</span>: <span class="cs">"string"</span>}},
+      <span class="cs">"required"</span>: [<span class="cs">"order_id"</span>]
+    }
+  },
+  {
+    <span class="cs">"name"</span>: <span class="cs">"issue_refund"</span>,
+    <span class="cs">"description"</span>: <span class="cs">"Issue a full refund for an order"</span>,
+    <span class="cs">"input_schema"</span>: {
+      <span class="cs">"type"</span>: <span class="cs">"object"</span>,
+      <span class="cs">"properties"</span>: {<span class="cs">"order_id"</span>: {<span class="cs">"type"</span>: <span class="cs">"string"</span>}},
+      <span class="cs">"required"</span>: [<span class="cs">"order_id"</span>]
+    }
+  }
+]
+
+messages = [{<span class="cs">"role"</span>: <span class="cs">"user"</span>,
+  <span class="cs">"content"</span>: <span class="cs">"Check order #12345. Refund if over 3 days late."</span>}]
+
+<span class="cm"># The agent loop — keeps going until task is done</span>
+<span class="ck">while</span> <span class="cf">True</span>:
+    response = client.messages.<span class="cf">create</span>(
+        model=<span class="cs">"claude-opus-4-6"</span>,
+        max_tokens=<span class="cn">1024</span>,
+        tools=tools,
+        messages=messages
+    )
+    <span class="ck">if</span> response.stop_reason == <span class="cs">"end_turn"</span>:
+        <span class="ck">break</span>  <span class="cm"># Agent decided: task complete ✅</span>
+    <span class="cm"># Otherwise: run the tool, add result, loop again</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 26  PUTTING IT ALL TOGETHER
+════════════════════════════════════ -->
+<div class="slide">
+  <div class="hdr">
+    <div class="hlbl">Putting it together</div>
+    <div class="httl">Build up your AI stack step by step</div>
+    <div class="hsub">You don't need all 7 concepts from day 1. Add each layer when you need it.</div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+    <!-- Progression steps -->
+    <div style="display:flex;gap:8px;align-items:stretch">
+      <div style="flex:1;background:var(--s1);border:1px solid rgba(0,201,167,.2);border-radius:10px;padding:12px 14px;text-align:center">
+        <div style="font-size:.55rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Step 1</div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--teal);margin-bottom:3px">LLM + Prompting</div>
+        <div style="font-size:.62rem;color:var(--m)">Answer general questions</div>
+      </div>
+      <div style="font-size:1rem;color:var(--m);display:flex;align-items:center">→</div>
+      <div style="flex:1;background:var(--s1);border:1px solid rgba(245,166,35,.2);border-radius:10px;padding:12px 14px;text-align:center">
+        <div style="font-size:.55rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Step 2</div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--amber);margin-bottom:3px">Add RAG</div>
+        <div style="font-size:.62rem;color:var(--m)">Answer from your docs</div>
+      </div>
+      <div style="font-size:1rem;color:var(--m);display:flex;align-items:center">→</div>
+      <div style="flex:1;background:var(--s1);border:1px solid rgba(157,118,242,.2);border-radius:10px;padding:12px 14px;text-align:center">
+        <div style="font-size:.55rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Step 3</div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--purple);margin-bottom:3px">Add MCP</div>
+        <div style="font-size:.62rem;color:var(--m)">Connect to APIs & take actions</div>
+      </div>
+      <div style="font-size:1rem;color:var(--m);display:flex;align-items:center">→</div>
+      <div style="flex:1;background:var(--s1);border:1px solid rgba(91,156,246,.2);border-radius:10px;padding:12px 14px;text-align:center">
+        <div style="font-size:.55rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Step 4</div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--blue);margin-bottom:3px">Build Agents</div>
+        <div style="font-size:.62rem;color:var(--m)">Automate multi-step tasks</div>
+      </div>
+      <div style="font-size:1rem;color:var(--m);display:flex;align-items:center">→</div>
+      <div style="flex:1;background:var(--s1);border:1px solid rgba(29,197,117,.2);border-radius:10px;padding:12px 14px;text-align:center">
+        <div style="font-size:.55rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Step 5 (optional)</div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--green);margin-bottom:3px">Fine-tune + Quantize</div>
+        <div style="font-size:.62rem;color:var(--m)">Domain expert, any hardware</div>
+      </div>
+    </div>
+
+    <!-- Real-world example -->
+    <div style="background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:16px 18px;flex:1">
+      <div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--m);margin-bottom:10px">Real-world example — Customer support bot</div>
+      <div style="font-size:.68rem;color:#9ab2c8;margin-bottom:10px">User: <em>"My order #5678 hasn't arrived — can I get a refund?"</em></div>
+      <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+        <div class="fb fba" style="font-size:.62rem">
+          📚 RAG<br>
+          <span style="font-size:.58rem;opacity:.7">Finds: "refund if &gt;3 days late"</span>
+        </div>
+        <span class="arr">→</span>
+        <div class="fb fbp" style="font-size:.62rem">
+          🔌 MCP Tool<br>
+          <span style="font-size:.58rem;opacity:.7">check_order("5678") → "5 days late"</span>
+        </div>
+        <span class="arr">→</span>
+        <div class="fb fbb" style="font-size:.62rem">
+          🤖 Agent decides<br>
+          <span style="font-size:.58rem;opacity:.7">5 &gt; 3 → issue refund</span>
+        </div>
+        <span class="arr">→</span>
+        <div class="fb fbt" style="font-size:.62rem">
+          🔌 MCP Tool<br>
+          <span style="font-size:.58rem;opacity:.7">issue_refund("5678") ✅</span>
+        </div>
+        <span class="arr">→</span>
+        <div class="fb fbg" style="font-size:.62rem">
+          😊 User gets refund<br>
+          <span style="font-size:.58rem;opacity:.7">No human needed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 27  KEY TAKEAWAYS
+════════════════════════════════════ -->
+<div class="slide" style="background:radial-gradient(ellipse 55% 65% at 25% 40%,rgba(0,201,167,.05) 0%,transparent 100%),radial-gradient(ellipse 55% 65% at 75% 60%,rgba(157,118,242,.04) 0%,transparent 100%)">
+  <div class="hdr">
+    <div class="hlbl">Summary</div>
+    <div class="httl">6 things to remember</div>
+    <div class="hsub">If you remember nothing else from this deck, remember these.</div>
+  </div>
+  <div class="cols c2" style="gap:10px">
+    <div class="steps" style="gap:9px">
+      <div class="step">
+        <div class="sn st">1</div>
+        <div><strong>AI Engineering ≠ Machine Learning.</strong> You <em>use</em> models — you don't build them. Your existing code skills are enough to start right now.</div>
+      </div>
+      <div class="step">
+        <div class="sn st">2</div>
+        <div><strong>LLMs are smart but frozen.</strong> They don't know recent news or your private data. RAG and MCP solve this problem.</div>
+      </div>
+      <div class="step">
+        <div class="sn sa">3</div>
+        <div><strong>RAG = give the LLM your documents.</strong> MCP = give the LLM tools to take actions. Use both together for powerful apps.</div>
+      </div>
+    </div>
+    <div class="steps" style="gap:9px">
+      <div class="step">
+        <div class="sn sa">4</div>
+        <div><strong>Fine-tuning and LoRA</strong> are for when prompting isn't enough. Always try prompting first — it's free and instant.</div>
+      </div>
+      <div class="step">
+        <div class="sn spp">5</div>
+        <div><strong>Quantization</strong> makes large models small enough to run on your own laptop — no expensive GPU required.</div>
+      </div>
+      <div class="step">
+        <div class="sn sg">6</div>
+        <div><strong>Agents</strong> are LLMs with a loop. They plan, call tools, observe results, and repeat — completing complex tasks on their own.</div>
+      </div>
+    </div>
+  </div>
+  <div class="note nt mt12" style="text-align:center;font-size:.7rem">
+    💡 &nbsp;<strong>This week's challenge:</strong> Pick ONE concept and build a small demo. The fastest way to learn AI Engineering is to <em>ship something</em>.
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  SLIDE 28  Q&A
+════════════════════════════════════ -->
+<div class="slide cv">
+  <div class="eyebrow">That's a wrap</div>
+  <div style="font-size:3.2rem;margin-bottom:10px">🙋</div>
+  <h2 class="ctitle" style="font-size:2.8rem">Questions?</h2>
+  <p class="csub">No question is too basic — we're all learning together</p>
+  <div class="cdiv"></div>
+  <div class="cards g3" style="max-width:580px;margin:0 auto 20px">
+    <div class="card ct" style="text-align:center">
+      <span class="ci">🔌</span>
+      <div class="cttl">MCP Docs</div>
+      <div class="ctxt">modelcontextprotocol.io</div>
+    </div>
+    <div class="card cp" style="text-align:center">
+      <span class="ci">🧠</span>
+      <div class="cttl">Claude API</div>
+      <div class="ctxt">docs.anthropic.com</div>
+    </div>
+    <div class="card cg" style="text-align:center">
+      <span class="ci">📦</span>
+      <div class="cttl">Run locally</div>
+      <div class="ctxt">ollama.ai</div>
+    </div>
+  </div>
+  <p class="cauthor" style="color:#1a2d3d">Abu Sayed Chowdhury &nbsp;·&nbsp; Senior Software Engineer &nbsp;·&nbsp; 2026</p>
+</div>
+
+</div><!-- /deck -->
+
+<!-- ── Progress bar ── -->
+<div id="pb" style="width:3.57%"></div>
+
+<!-- ── Navigation ── -->
+<div id="nav">
+  <button class="nbtn" id="pb-btn" onclick="go(-1)" disabled>&#8592;</button>
+  <span id="sc">1 / 28</span>
+  <button class="nbtn" id="nb-btn" onclick="go(1)">&#8594;</button>
+</div>
+<div id="kh">← → arrow keys &nbsp;·&nbsp; swipe on mobile</div>
+
+<script>
+(function(){
+  const slides = document.querySelectorAll('.slide');
+  const total  = slides.length;
+  let cur = 0;
+
+  function go(dir){
+    slides[cur].classList.remove('active');
+    cur = Math.max(0, Math.min(total-1, cur+dir));
+    slides[cur].classList.add('active');
+    render();
+  }
+
+  function render(){
+    document.getElementById('sc').textContent = (cur+1)+' / '+total;
+    document.getElementById('pb').style.width = ((cur+1)/total*100)+'%';
+    document.getElementById('pb-btn').disabled = cur===0;
+    document.getElementById('nb-btn').disabled = cur===total-1;
+  }
+
+  // Keyboard
+  document.addEventListener('keydown', function(e){
+    if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();go(1)}
+    if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(-1)}
+    if(e.key==='Home'){slides[cur].classList.remove('active');cur=0;slides[cur].classList.add('active');render()}
+    if(e.key==='End'){slides[cur].classList.remove('active');cur=total-1;slides[cur].classList.add('active');render()}
+  });
+
+  // Touch / swipe
+  var tx=0,ty=0;
+  document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchend',function(e){
+    var dx=tx-e.changedTouches[0].clientX;
+    var dy=ty-e.changedTouches[0].clientY;
+    if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>55) go(dx>0?1:-1);
+  },{passive:true});
+
+  render();
+})();
+</script>
+</body>
+</html>
